@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using MonthlyBudget.Web.Data;
+using MonthlyBudget.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages().AddMvcOptions(o => o.ModelBinderProviders.Insert(0, new FlexibleDecimalModelBinderProvider()));
 builder.Services.AddDbContext<BudgetDbContext>(options => options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
 var app = builder.Build();

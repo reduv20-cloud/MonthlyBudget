@@ -15,7 +15,7 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214101938_InitialCreate";
+    public override string LastMigrationId => "20261214103238_SeedExpenseCategories";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -106,6 +106,36 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                         GroupId = 3,
                         Name = "Vacanta",
                         TargetPercent = 5m
+                    },
+                    new
+                    {
+                        Id = 4,
+                        GroupId = 1,
+                        Name = "Chirie"
+                    },
+                    new
+                    {
+                        Id = 5,
+                        GroupId = 1,
+                        Name = "Utilitati"
+                    },
+                    new
+                    {
+                        Id = 6,
+                        GroupId = 1,
+                        Name = "Mancare"
+                    },
+                    new
+                    {
+                        Id = 7,
+                        GroupId = 2,
+                        Name = "Restaurante"
+                    },
+                    new
+                    {
+                        Id = 8,
+                        GroupId = 2,
+                        Name = "Distractie"
                     });
             });
 

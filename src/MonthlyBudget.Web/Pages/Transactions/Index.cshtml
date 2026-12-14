@@ -1,0 +1,35 @@
+@page
+@model MonthlyBudget.Web.Pages.Transactions.IndexModel
+@using MonthlyBudget.Web.Models
+@using System.Globalization
+@{
+    ViewData["Title"] = "Tranzacții";
+}
+
+<h1>Tranzacții – @Model.Month/@Model.Year</h1>
+<a asp-page="Create" class="btn btn-primary mb-3">Adaugă tranzacție</a>
+
+@if (Model.Items.Count == 0)
+{
+    <p>Nicio tranzacție în luna asta.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Data</th><th>Tip</th><th>Categorie</th><th class="text-end">Sumă</th><th>Notă</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var t in Model.Items)
+        {
+            <tr>
+                <td>@t.Date.ToString("dd.MM.yyyy")</td>
+                <td>@(t.Type == TransactionType.Income ? "Venit" : "Cheltuială")</td>
+                <td>@(t.Category?.Name ?? "-")</td>
+                <td class="text-end">@t.Amount.ToString("N2", CultureInfo.GetCultureInfo("ro-RO")) lei</td>
+                <td>@t.Note</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
