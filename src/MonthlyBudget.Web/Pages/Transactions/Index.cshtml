@@ -30,6 +30,7 @@ else
                 <td class="text-end">@t.Amount.ToString("N2", ro) lei</td>
                 <td>@t.Note</td>
                 <td class="text-end">
+                    <a asp-page="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Editează</a>
                     <a asp-page="Delete" asp-route-id="@t.Id" class="btn btn-sm btn-outline-danger">Șterge</a>
                 </td>
             </tr>

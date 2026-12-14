@@ -21,8 +21,8 @@ public class Category
 
 public enum TransactionType
 {
-    Income,
-    Expense
+    [Display(Name = "Venit")] Income,
+    [Display(Name = "Cheltuială")] Expense
 }
 
 public class Transaction
