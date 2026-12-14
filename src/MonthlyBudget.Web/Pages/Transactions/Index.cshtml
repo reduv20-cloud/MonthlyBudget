@@ -4,6 +4,7 @@
 @using System.Globalization
 @{
     ViewData["Title"] = "Tranzacții";
+    var ro = CultureInfo.GetCultureInfo("ro-RO");
 }
 
 <h1>Tranzacții – @Model.Month/@Model.Year</h1>
@@ -15,9 +16,9 @@
 }
 else
 {
-    <table class="table table-striped">
+    <table class="table table-striped align-middle">
         <thead>
-            <tr><th>Data</th><th>Tip</th><th>Categorie</th><th class="text-end">Sumă</th><th>Notă</th></tr>
+            <tr><th>Data</th><th>Tip</th><th>Categorie</th><th class="text-end">Sumă</th><th>Notă</th><th></th></tr>
         </thead>
         <tbody>
         @foreach (var t in Model.Items)
@@ -26,8 +27,11 @@ else
                 <td>@t.Date.ToString("dd.MM.yyyy")</td>
                 <td>@(t.Type == TransactionType.Income ? "Venit" : "Cheltuială")</td>
                 <td>@(t.Category?.Name ?? "-")</td>
-                <td class="text-end">@t.Amount.ToString("N2", CultureInfo.GetCultureInfo("ro-RO")) lei</td>
+                <td class="text-end">@t.Amount.ToString("N2", ro) lei</td>
                 <td>@t.Note</td>
+                <td class="text-end">
+                    <a asp-page="Delete" asp-route-id="@t.Id" class="btn btn-sm btn-outline-danger">Șterge</a>
+                </td>
             </tr>
         }
         </tbody>

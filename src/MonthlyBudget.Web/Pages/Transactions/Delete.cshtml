@@ -1,0 +1,25 @@
+@page "{id:int}"
+@model MonthlyBudget.Web.Pages.Transactions.DeleteModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Șterge tranzacția";
+}
+
+<h1>Ștergi tranzacția?</h1>
+<p class="text-muted">Acțiunea nu poate fi anulată.</p>
+
+<dl class="row">
+    <dt class="col-sm-2">Data</dt>
+    <dd class="col-sm-10">@Model.Item.Date.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-2">Categorie</dt>
+    <dd class="col-sm-10">@(Model.Item.Category?.Name ?? "-")</dd>
+    <dt class="col-sm-2">Sumă</dt>
+    <dd class="col-sm-10">@Model.Item.Amount.ToString("N2", CultureInfo.GetCultureInfo("ro-RO")) lei</dd>
+    <dt class="col-sm-2">Notă</dt>
+    <dd class="col-sm-10">@Model.Item.Note</dd>
+</dl>
+
+<form method="post">
+    <button type="submit" class="btn btn-danger">Da, șterge</button>
+    <a asp-page="Index" class="btn btn-secondary">Renunță</a>
+</form>
