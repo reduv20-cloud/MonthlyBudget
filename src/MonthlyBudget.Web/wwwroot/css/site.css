@@ -1,38 +1,218 @@
-html {
-  font-size: 14px;
+/* =====================================================================
+   Buget lunar – temă inspirată de stilul aplicațiilor Apple
+   (multă respirație, ierarhie clară, culoare doar acolo unde înseamnă ceva)
+   ===================================================================== */
+ 
+:root {
+    /* Paletă */
+    --mb-bg: #f5f5f7;
+    --mb-surface: #ffffff;
+    --mb-text: #1d1d1f;
+    --mb-muted: #6e6e73;
+    --mb-hairline: rgba(0, 0, 0, .08);
+    --mb-fill: #e8e8ed;
+    --mb-accent: #0071e3;
+    --mb-accent-hover: #0077ed;
+    --mb-green: #34c759;
+    --mb-orange: #ff9f0a;
+    --mb-red: #ff3b30;
+ 
+    /* Forme și umbre */
+    --mb-radius: 20px;
+    --mb-radius-sm: 12px;
+    --mb-shadow: 0 2px 12px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .04);
+    --mb-shadow-hover: 0 14px 34px rgba(0, 0, 0, .08);
+ 
+    /* Suprascriem variabilele Bootstrap */
+    --bs-body-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bs-body-color: var(--mb-text);
+    --bs-body-bg: var(--mb-bg);
+    --bs-primary-rgb: 0, 113, 227;
+    --bs-success-rgb: 52, 199, 89;
+    --bs-warning-rgb: 255, 159, 10;
+    --bs-danger-rgb: 255, 59, 48;
+    --bs-link-color-rgb: 0, 113, 227;
 }
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-.navbar-light .navbar-brand:focus-visible, .navbar-light .navbar-nav .nav-link:focus-visible {
-  outline: 2px solid #212529;
-  outline-offset: 2px;
-  border-radius: 2px;
-  box-shadow: none;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
+ 
+html { position: relative; min-height: 100%; font-size: 15px; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+ 
 body {
-  margin-bottom: 60px;
+    background: var(--mb-bg);
+    color: var(--mb-text);
+    margin-bottom: 80px;
+    -webkit-font-smoothing: antialiased;
 }
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+ 
+.container { max-width: 1080px; }
+ 
+/* ----- Tipografie ----- */
+.page-title {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 1.1;
 }
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.eyebrow {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--mb-muted);
 }
+.section-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+.text-muted, .muted { color: var(--mb-muted) !important; }
+.amount { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.amount-income { color: #1a7a33; }
+.hero-number {
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+}
+ 
+/* ----- Bara de navigare "frosted glass" ----- */
+.mb-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: rgba(255, 255, 255, .72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--mb-hairline);
+}
+.mb-nav .navbar-brand { font-weight: 700; letter-spacing: -.01em; color: var(--mb-text); }
+.brand-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--mb-accent); color: #fff; font-size: .95rem; margin-right: .4rem;
+}
+.mb-nav .nav-link { color: var(--mb-muted); font-weight: 500; border-radius: 980px; padding: .4rem .9rem !important; }
+.mb-nav .nav-link:hover { color: var(--mb-text); }
+.mb-nav .nav-link.active { color: var(--mb-text); background: var(--mb-fill); }
+ 
+/* ----- Butoane (formă de pastilă) ----- */
+.btn { border-radius: 980px; font-weight: 500; padding: .5rem 1.15rem; }
+.btn-sm { padding: .35rem .9rem; }
+.btn-primary {
+    --bs-btn-bg: var(--mb-accent);
+    --bs-btn-border-color: var(--mb-accent);
+    --bs-btn-hover-bg: var(--mb-accent-hover);
+    --bs-btn-hover-border-color: var(--mb-accent-hover);
+    --bs-btn-active-bg: #006edb;
+    --bs-btn-active-border-color: #006edb;
+}
+.btn-soft { background: var(--mb-fill); color: var(--mb-text); border: 0; }
+.btn-soft:hover { background: #dcdce1; color: var(--mb-text); }
+ 
+/* Butoane rotunde doar cu iconiță */
+.icon-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--mb-text); background: transparent; border: 0; text-decoration: none;
+    transition: background-color .15s ease;
+}
+.icon-btn:hover { background: var(--mb-fill); color: var(--mb-text); }
+.icon-btn.danger:hover { background: rgba(255, 59, 48, .12); color: #c4271d; }
+ 
+/* Control segmentat pentru navigarea între luni */
+.segmented {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: var(--mb-fill); border-radius: 980px; padding: 3px;
+}
+.segmented .icon-btn { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.segmented .seg-label {
+    padding: .35rem .9rem; font-size: .9rem; font-weight: 500;
+    color: var(--mb-text); text-decoration: none; border-radius: 980px;
+}
+.segmented .seg-label:hover { background: rgba(255, 255, 255, .6); }
+ 
+/* ----- Carduri ----- */
+.card {
+    border: 0;
+    border-radius: var(--mb-radius);
+    background: var(--mb-surface);
+    box-shadow: var(--mb-shadow);
+}
+.card-body { padding: 1.5rem; }
+.card-hover { transition: transform .2s ease, box-shadow .2s ease; }
+.card-hover:hover { transform: translateY(-3px); box-shadow: var(--mb-shadow-hover); }
+ 
+/* Iconițe colorate (carduri, rânduri de listă) */
+.tile-icon {
+    width: 40px; height: 40px; border-radius: var(--mb-radius-sm);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; flex-shrink: 0;
+}
+.tone-blue   { background: rgba(0, 113, 227, .10); color: #0062c4; }
+.tone-green  { background: rgba(52, 199, 89, .14); color: #1a7a33; }
+.tone-purple { background: rgba(175, 82, 222, .12); color: #8a3ab9; }
+.tone-orange { background: rgba(255, 159, 10, .16); color: #a35c00; }
+.tone-red    { background: rgba(255, 59, 48, .12); color: #c4271d; }
+ 
+/* ----- Liste în stil iOS (în loc de tabele) ----- */
+.list-card { padding: 0; overflow: hidden; }
+.list-row {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.5rem;
+    transition: background-color .12s ease;
+}
+.list-row + .list-row { border-top: 1px solid var(--mb-hairline); }
+.list-row:hover { background: #fafafc; }
+.list-row .grow { flex: 1 1 auto; min-width: 0; }
+.list-row .title { font-weight: 600; }
+.list-row .subtitle { font-size: .875rem; color: var(--mb-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-header {
+    padding: .75rem 1.5rem; font-size: .8rem; font-weight: 600;
+    color: var(--mb-muted); background: #fbfbfd; border-bottom: 1px solid var(--mb-hairline);
+}
+.row-actions { display: flex; gap: .25rem; }
+ 
+/* ----- Bare de progres subțiri ----- */
+.progress { height: 8px; border-radius: 980px; background: var(--mb-fill); }
+.progress-bar { border-radius: 980px; transition: width .6s ease; }
+.fill-good { background: var(--mb-green); }
+.fill-warning { background: var(--mb-orange); }
+.fill-bad { background: var(--mb-red); }
+ 
+/* ----- Etichete de stare (culoare + text, niciodată doar culoare) ----- */
+.status {
+    display: inline-flex; align-items: center; gap: .35rem;
+    font-size: .8rem; font-weight: 600; white-space: nowrap;
+    padding: .25rem .7rem; border-radius: 980px;
+}
+.status-good    { background: rgba(52, 199, 89, .14); color: #1a7a33; }
+.status-warning { background: rgba(255, 159, 10, .16); color: #8f5100; }
+.status-bad     { background: rgba(255, 59, 48, .12); color: #c4271d; }
+ 
+/* ----- Formulare ----- */
+.form-label { font-weight: 500; font-size: .9rem; }
+.form-control, .form-select {
+    border-radius: var(--mb-radius-sm);
+    border-color: #d2d2d7;
+    padding: .65rem .9rem;
+}
+.form-control:focus, .form-select:focus, .btn:focus-visible {
+    border-color: var(--mb-accent);
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, .22);
+}
+ 
+/* ----- Alerte și stări goale ----- */
+.alert { border: 0; border-radius: 14px; }
+.empty-state { text-align: center; padding: 3rem 1.5rem; }
+.empty-state .bi { font-size: 2.5rem; color: #c7c7cc; }
+ 
+/* ----- Footer ----- */
+.footer {
+    position: absolute; bottom: 0; width: 100%;
+    line-height: 60px; font-size: .8rem; color: var(--mb-muted);
+    white-space: nowrap;
+}
+ 
+/* Respectă setarea "reduce motion" a sistemului */
+@media (prefers-reduced-motion: reduce) {
+    .card-hover, .card-hover:hover { transition: none; transform: none; }
+    .progress-bar, .list-row, .icon-btn { transition: none; }
+}
+ 

@@ -5,36 +5,103 @@
 @{
     ViewData["Title"] = "Tranzacții";
     var ro = CultureInfo.GetCultureInfo("ro-RO");
+    var current = new DateOnly(Model.Year, Model.Month, 1);
+    var prev = current.AddMonths(-1);
+    var next = current.AddMonths(1);
+    var monthTitle = current.ToString("MMMM yyyy", ro);
+
+    var totalIncome = Model.Items.Where(t => t.Type == TransactionType.Income).Sum(t => t.Amount);
+    var totalExpense = Model.Items.Where(t => t.Type == TransactionType.Expense).Sum(t => t.Amount);
+
+    // Grupăm tranzacțiile pe zile, cea mai recentă zi prima
+    var days = Model.Items.GroupBy(t => t.Date).OrderByDescending(d => d.Key);
 }
 
-<h1>Tranzacții – @Model.Month/@Model.Year</h1>
-<a asp-page="Create" class="btn btn-primary mb-3">Adaugă tranzacție</a>
+@functions {
+    // Iconița și culoarea fiecărui rând
+    static (string Icon, string Tone) Look(Transaction t)
+    {
+        if (t.Type == TransactionType.Income) return ("bi-arrow-down-left", "tone-green");
+        return t.Category?.GroupId switch
+        {
+            1 => ("bi-house-door", "tone-blue"),
+            2 => ("bi-bag-heart", "tone-purple"),
+            3 => ("bi-piggy-bank", "tone-green"),
+            _ => ("bi-receipt", "tone-orange")
+        };
+    }
+}
 
-@if (Model.Items.Count == 0)
+<!-- Antet -->
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <div class="eyebrow mb-1">Tranzacții</div>
+        <h1 class="page-title text-capitalize mb-0">@monthTitle</h1>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <div class="segmented" role="group" aria-label="Navigare între luni">
+            <a class="icon-btn" asp-route-year="@prev.Year" asp-route-month="@prev.Month" aria-label="Luna anterioară">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </a>
+            <a class="seg-label" asp-page="Index">Luna curentă</a>
+            <a class="icon-btn" asp-route-year="@next.Year" asp-route-month="@next.Month" aria-label="Luna următoare">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Items.Any())
 {
-    <p>Nicio tranzacție în luna asta.</p>
+    <div class="card">
+        <div class="empty-state">
+            <i class="bi bi-receipt" aria-hidden="true"></i>
+            <h2 class="section-title mt-3">Nicio tranzacție luna asta</h2>
+            <p class="muted mb-4">Începe cu venitul lunii, apoi adaugă cheltuielile pe măsură ce apar.</p>
+            <a asp-page="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Adaugă tranzacție</a>
+        </div>
+    </div>
 }
 else
 {
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr><th>Data</th><th>Tip</th><th>Categorie</th><th class="text-end">Sumă</th><th>Notă</th><th></th></tr>
-        </thead>
-        <tbody>
-        @foreach (var t in Model.Items)
+    <!-- Totalurile lunii -->
+    <div class="d-flex flex-wrap gap-4 mb-3 small">
+        <div><span class="muted">Venituri</span> <span class="amount amount-income">+@totalIncome.ToString("N2", ro) lei</span></div>
+        <div><span class="muted">Cheltuieli</span> <span class="amount">−@totalExpense.ToString("N2", ro) lei</span></div>
+        <div><span class="muted">Tranzacții</span> <span class="amount">@Model.Items.Count</span></div>
+    </div>
+
+    <!-- Lista, grupată pe zile -->
+    <div class="card list-card">
+        @foreach (var day in days)
         {
-            <tr>
-                <td>@t.Date.ToString("dd.MM.yyyy")</td>
-                <td>@(t.Type == TransactionType.Income ? "Venit" : "Cheltuială")</td>
-                <td>@(t.Category?.Name ?? "-")</td>
-                <td class="text-end">@t.Amount.ToString("N2", ro) lei</td>
-                <td>@t.Note</td>
-                <td class="text-end">
-                    <a asp-page="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Editează</a>
-                    <a asp-page="Delete" asp-route-id="@t.Id" class="btn btn-sm btn-outline-danger">Șterge</a>
-                </td>
-            </tr>
+            <div class="list-header text-capitalize">@day.Key.ToString("dddd, d MMMM", ro)</div>
+
+            @foreach (var t in day)
+            {
+                var look = Look(t);
+                bool isIncome = t.Type == TransactionType.Income;
+                string title = isIncome ? (t.Category?.Name ?? "Venit") : (t.Category?.Name ?? "Fără categorie");
+                string sign = isIncome ? "+" : "−";
+                string amountClass = isIncome ? "amount-income" : "";
+
+                <div class="list-row">
+                    <span class="tile-icon @look.Tone"><i class="bi @look.Icon" aria-hidden="true"></i></span>
+                    <div class="grow">
+                        <div class="title">@title</div>
+                        <div class="subtitle">@(string.IsNullOrWhiteSpace(t.Note) ? (isIncome ? "Venit" : "Cheltuială") : t.Note)</div>
+                    </div>
+                    <div class="amount @amountClass">@(sign + t.Amount.ToString("N2", ro)) lei</div>
+                    <div class="row-actions">
+                        <a asp-page="Edit" asp-route-id="@t.Id" class="icon-btn" aria-label="Editează @title" title="Editează">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                        </a>
+                        <a asp-page="Delete" asp-route-id="@t.Id" class="icon-btn danger" aria-label="Șterge @title" title="Șterge">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            }
         }
-        </tbody>
-    </table>
+    </div>
 }

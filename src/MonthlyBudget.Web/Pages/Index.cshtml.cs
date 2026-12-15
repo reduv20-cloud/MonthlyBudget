@@ -8,6 +8,7 @@ namespace MonthlyBudget.Web.Pages;
 
 // Un rând din tabelul de grupe de pe dashboard.
 public record GroupRow(
+    int Id,
     string Name,
     bool IsSavings,
     decimal TargetPercent,
@@ -78,7 +79,7 @@ public class IndexModel : PageModel
                 ? BudgetCalculator.SavingsStatus(actual, target)
                 : BudgetCalculator.SpendingStatus(actual, target);
 
-            Groups.Add(new GroupRow(g.Name, g.IsSavings, g.TargetPercent, target, actual, status));
+            Groups.Add(new GroupRow(g.Id, g.Name, g.IsSavings, g.TargetPercent, target, actual, status));
         }
 
         Saved = Groups.Where(r => r.IsSavings).Sum(r => r.Actual);

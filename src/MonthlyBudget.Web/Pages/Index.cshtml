@@ -7,103 +7,133 @@
     var ro = CultureInfo.GetCultureInfo("ro-RO");
     var prev = Model.CurrentMonth.AddMonths(-1);
     var next = Model.CurrentMonth.AddMonths(1);
+    var monthTitle = Model.CurrentMonth.ToString("MMMM yyyy", ro);
+    string balanceClass = Model.Balance < 0 ? "text-danger" : "";
 }
 
 @functions {
-    // Culoarea Bootstrap pentru fiecare stare
-    static string Css(BudgetStatus s) => s switch
+    static string Tone(BudgetStatus s) => s switch
     {
-        BudgetStatus.Good => "success",
+        BudgetStatus.Good => "good",
         BudgetStatus.Warning => "warning",
-        _ => "danger"
+        _ => "bad"
     };
 
-    // Textul + simbolul: starea nu e transmisă doar prin culoare (accesibilitate, WCAG 1.4.1)
-    static string Label(BudgetStatus s, bool isSavings) => (s, isSavings) switch
+    // Starea e transmisă prin culoare + iconiță + text (accesibilitate, WCAG 1.4.1)
+    static (string Icon, string Text) Label(BudgetStatus s, bool isSavings) => (s, isSavings) switch
     {
-        (BudgetStatus.Good, false) => "✓ În buget",
-        (BudgetStatus.Warning, false) => "! Aproape de limită",
-        (BudgetStatus.Bad, false) => "✕ Depășit",
-        (BudgetStatus.Good, true) => "✓ Țintă atinsă",
-        (BudgetStatus.Warning, true) => "! Aproape de țintă",
-        _ => "✕ Sub țintă"
+        (BudgetStatus.Good, false) => ("bi-check-circle-fill", "În buget"),
+        (BudgetStatus.Warning, false) => ("bi-exclamation-circle-fill", "Aproape de limită"),
+        (BudgetStatus.Bad, false) => ("bi-x-circle-fill", "Depășit"),
+        (BudgetStatus.Good, true) => ("bi-check-circle-fill", "Țintă atinsă"),
+        (BudgetStatus.Warning, true) => ("bi-exclamation-circle-fill", "Aproape de țintă"),
+        _ => ("bi-x-circle-fill", "Sub țintă")
+    };
+
+    // Iconița și culoarea fiecărei grupe (după Id, nu după nume)
+    static (string Icon, string Tone) GroupLook(int id) => id switch
+    {
+        1 => ("bi-house-door", "tone-blue"),
+        2 => ("bi-bag-heart", "tone-purple"),
+        3 => ("bi-piggy-bank", "tone-green"),
+        _ => ("bi-folder", "tone-orange")
     };
 }
 
-<!-- Navigare între luni -->
-<div class="d-flex align-items-center gap-3 mb-4">
-    <a class="btn btn-outline-secondary" asp-route-year="@prev.Year" asp-route-month="@prev.Month" aria-label="Luna anterioară">&lt;</a>
-    <h1 class="h3 mb-0 text-capitalize">@Model.CurrentMonth.ToString("MMMM yyyy", ro)</h1>
-    <a class="btn btn-outline-secondary" asp-route-year="@next.Year" asp-route-month="@next.Month" aria-label="Luna următoare">&gt;</a>
+<!-- Antet: titlul lunii + navigare -->
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <div class="eyebrow mb-1">Prezentare generală</div>
+        <h1 class="page-title text-capitalize mb-0">@monthTitle</h1>
+    </div>
+    <div class="segmented" role="group" aria-label="Navigare între luni">
+        <a class="icon-btn" asp-route-year="@prev.Year" asp-route-month="@prev.Month" aria-label="Luna anterioară">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </a>
+        <a class="seg-label" asp-page="/Index">Luna curentă</a>
+        <a class="icon-btn" asp-route-year="@next.Year" asp-route-month="@next.Month" aria-label="Luna următoare">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+    </div>
 </div>
 
-<!-- Cele 4 carduri -->
+<!-- Soldul (cifra principală) + cele 3 sume -->
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="card h-100"><div class="card-body">
-            <div class="text-muted small">Venit</div>
-            <div class="fs-4 fw-semibold">@Model.Income.ToString("N2", ro) lei</div>
-        </div></div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div class="eyebrow">Sold disponibil</div>
+                <div class="hero-number my-3 @balanceClass">@Model.Balance.ToString("N2", ro) <span class="fs-4 fw-semibold">lei</span></div>
+                <div class="muted small">din venitul de @Model.Income.ToString("N2", ro) lei al lunii</div>
+            </div>
+        </div>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="card h-100"><div class="card-body">
-            <div class="text-muted small">Cheltuit</div>
-            <div class="fs-4 fw-semibold">@Model.Spent.ToString("N2", ro) lei</div>
-        </div></div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card h-100"><div class="card-body">
-            <div class="text-muted small">Economisit</div>
-            <div class="fs-4 fw-semibold">@Model.Saved.ToString("N2", ro) lei</div>
-        </div></div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card h-100"><div class="card-body">
-            <div class="text-muted small">Sold</div>
-            <div class="fs-4 fw-semibold @(Model.Balance < 0 ? "text-danger" : "")">@Model.Balance.ToString("N2", ro) lei</div>
-        </div></div>
+    <div class="col-lg-7">
+        <div class="row g-3 h-100">
+            <div class="col-sm-4">
+                <div class="card card-hover h-100"><div class="card-body">
+                    <span class="tile-icon tone-green mb-3"><i class="bi bi-arrow-down-left" aria-hidden="true"></i></span>
+                    <div class="muted small">Venit</div>
+                    <div class="amount fs-5">@Model.Income.ToString("N2", ro) lei</div>
+                </div></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card card-hover h-100"><div class="card-body">
+                    <span class="tile-icon tone-red mb-3"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                    <div class="muted small">Cheltuit</div>
+                    <div class="amount fs-5">@Model.Spent.ToString("N2", ro) lei</div>
+                </div></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card card-hover h-100"><div class="card-body">
+                    <span class="tile-icon tone-blue mb-3"><i class="bi bi-piggy-bank" aria-hidden="true"></i></span>
+                    <div class="muted small">Economisit</div>
+                    <div class="amount fs-5">@Model.Saved.ToString("N2", ro) lei</div>
+                </div></div>
+            </div>
+        </div>
     </div>
 </div>
 
 @if (Model.Income == 0)
 {
-    <div class="alert alert-info">
-        Nu ai niciun venit înregistrat luna asta. Adaugă unul ca să vezi țintele pe grupe.
-        <a asp-page="/Transactions/Create" class="alert-link">Adaugă tranzacție</a>
+    <div class="alert alert-primary d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <div>Nu ai niciun venit luna asta. Adaugă unul ca să vezi țintele pe grupe.</div>
+        <a asp-page="/Transactions/Create" class="btn btn-primary btn-sm ms-auto">Adaugă venit</a>
     </div>
 }
 
-<!-- Grupele: țintă vs real, cu bară de progres și stare -->
-<div class="card">
-    <div class="card-body">
-        <h2 class="h5 card-title mb-3">Buget pe grupe</h2>
-        <table class="table align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>Grupă</th>
-                    <th class="text-end">Țintă</th>
-                    <th class="text-end">Real</th>
-                    <th style="width: 30%">Progres</th>
-                    <th>Stare</th>
-                </tr>
-            </thead>
-            <tbody>
-            @foreach (var g in Model.Groups)
-            {
-                <tr>
-                    <td>@g.Name <span class="text-muted small">(@g.TargetPercent.ToString("0", ro)%)</span></td>
-                    <td class="text-end">@g.Target.ToString("N2", ro) lei</td>
-                    <td class="text-end">@g.Actual.ToString("N2", ro) lei</td>
-                    <td>
-                        <div class="progress" role="progressbar" aria-label="Progres @g.Name"
-                             aria-valuenow="@g.ProgressPercent" aria-valuemin="0" aria-valuemax="100">
-                            <div class="progress-bar bg-@Css(g.Status)" style="width: @g.ProgressPercent%"></div>
-                        </div>
-                    </td>
-                    <td><span class="badge text-bg-@Css(g.Status)">@Label(g.Status, g.IsSavings)</span></td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
+<!-- Grupele, ca listă (nu tabel) -->
+<h2 class="section-title mb-3">Buget pe grupe</h2>
+<div class="card list-card">
+    @foreach (var g in Model.Groups)
+    {
+        var look = GroupLook(g.Id);
+        var label = Label(g.Status, g.IsSavings);
+        var tone = Tone(g.Status);
+
+        <div class="list-row">
+            <span class="tile-icon @look.Tone"><i class="bi @look.Icon" aria-hidden="true"></i></span>
+            <div class="grow">
+                <div class="d-flex justify-content-between align-items-baseline gap-2 mb-2">
+                    <div>
+                        <span class="title">@g.Name</span>
+                        <span class="muted small ms-1">@g.TargetPercent.ToString("0", ro)%</span>
+                    </div>
+                    <div class="small">
+                        <span class="amount">@g.Actual.ToString("N2", ro)</span>
+                        <span class="muted"> / @g.Target.ToString("N2", ro) lei</span>
+                    </div>
+                </div>
+                <div class="progress" role="progressbar" aria-label="Progres @g.Name"
+                     aria-valuenow="@g.ProgressPercent" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar fill-@tone" style="width: @g.ProgressPercent%"></div>
+                </div>
+            </div>
+            <span class="status status-@tone">
+                <i class="bi @label.Icon" aria-hidden="true"></i>@label.Text
+            </span>
+        </div>
+    }
 </div>
