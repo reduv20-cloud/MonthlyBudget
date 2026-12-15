@@ -23,6 +23,12 @@ public record GroupRow(
             : (int)Math.Min(100m, Math.Round(Actual / Target * 100m));
 }
 
+// O felie din graficul donut: cât s-a cheltuit pe o categorie.
+public record CategorySlice(int Id, string Name, decimal Amount, string Color);
+
+// O bară din graficul pe zile.
+public record DayPoint(int Day, decimal Amount);
+
 public class IndexModel : PageModel
 {
     private readonly BudgetDbContext _db;
@@ -38,6 +44,14 @@ public class IndexModel : PageModel
     public decimal Balance { get; private set; }
 
     public List<GroupRow> Groups { get; } = new();
+    public List<CategorySlice> CategorySlices { get; } = new();
+    public List<DayPoint> DailySpending { get; } = new();
+
+    // Paleta categorică (ordine fixă, validată pentru daltonism pe perechi adiacente).
+    // Fiecare categorie primește mereu aceeași culoare: culoarea urmează categoria, nu clasamentul.
+    private static readonly string[] Palette =
+        { "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647" };
+    private const string OtherColor = "#8e8e93";
 
     public async Task OnGetAsync(int? year, int? month)
     {
@@ -80,6 +94,38 @@ public class IndexModel : PageModel
                 : BudgetCalculator.SpendingStatus(actual, target);
 
             Groups.Add(new GroupRow(g.Id, g.Name, g.IsSavings, g.TargetPercent, target, actual, status));
+        }
+
+        // ----- Date pentru grafice -----
+        // Doar cheltuielile reale (fără economii: banii puși deoparte nu sunt "cheltuiți").
+        var savingsGroupIds = groups.Where(g => g.IsSavings).Select(g => g.Id).ToHashSet();
+        var spending = expenses.Where(t => !savingsGroupIds.Contains(t.Category!.GroupId)).ToList();
+
+        // Culoarea fiecărei categorii se stabilește după ordinea Id-urilor, deci e stabilă de la o lună la alta.
+        var allCategories = await _db.Categories.OrderBy(c => c.Id).ToListAsync();
+        var spendingCategories = allCategories.Where(c => !savingsGroupIds.Contains(c.GroupId)).ToList();
+
+        decimal other = 0m;
+        for (int i = 0; i < spendingCategories.Count; i++)
+        {
+            var c = spendingCategories[i];
+            var amount = spending.Where(t => t.CategoryId == c.Id).Sum(t => t.Amount);
+            if (amount <= 0) continue;
+
+            if (i < Palette.Length - 1)
+                CategorySlices.Add(new CategorySlice(c.Id, c.Name, amount, Palette[i]));
+            else
+                other += amount; // peste 7 categorii, restul intră la "Altele" (nu inventăm culori noi)
+        }
+        if (other > 0)
+            CategorySlices.Add(new CategorySlice(0, "Altele", other, OtherColor));
+
+        // Cheltuieli pe fiecare zi a lunii (inclusiv zilele fără cheltuieli, cu 0)
+        int daysInMonth = DateTime.DaysInMonth(Year, Month);
+        for (int day = 1; day <= daysInMonth; day++)
+        {
+            var amount = spending.Where(t => t.Date.Day == day).Sum(t => t.Amount);
+            DailySpending.Add(new DayPoint(day, amount));
         }
 
         Saved = Groups.Where(r => r.IsSavings).Sum(r => r.Actual);
