@@ -55,6 +55,8 @@ public class BudgetCalculatorTests
         Assert.Equal(BudgetStatus.Bad, BudgetCalculator.SpendingStatus(10m, 0m));
     }
 
+// ---------- SavingsStatus ----------
+
     [Theory]
     [InlineData(120, 100, BudgetStatus.Good)]
     [InlineData(100, 100, BudgetStatus.Good)]
@@ -63,8 +65,10 @@ public class BudgetCalculatorTests
     [InlineData(0, 100, BudgetStatus.Bad)]
     public void SavingsStatus_IsInverted(int saved, int target, BudgetStatus expected)
     {
-        Assert.Equal(expected, BudgetCalculator.SavingStatus(saved, target));
+        Assert.Equal(expected, BudgetCalculator.SavingsStatus(saved, target));
     }
+
+ // ---------- PercentagesAreValid ----------
 
     [Theory]
     [InlineData(50, 30, 20, true)]
@@ -74,6 +78,6 @@ public class BudgetCalculatorTests
     [InlineData(-10, 90, 20, false)] // procent negativ
     public void PercentageAreValid_RequiresSumOf100(int needs, int wants, int savings, bool expected)
     {
-        Assert.Equal(expected, BudgetCalculator.PercenagesAreValid(needs, wants, savings));
+        Assert.Equal(expected, BudgetCalculator.PercentagesAreValid(needs, wants, savings));
     }
 }

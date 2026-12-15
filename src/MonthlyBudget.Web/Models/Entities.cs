@@ -8,6 +8,7 @@ public class BudgetGroup
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public decimal TargetPercent { get; set; }
+    public bool IsSavings { get; set; }
     public List<Category> Categories { get; set; } = new();
 }
 

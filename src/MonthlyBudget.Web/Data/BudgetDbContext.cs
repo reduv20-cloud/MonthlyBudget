@@ -16,7 +16,7 @@ public class BudgetDbContext : DbContext
         modelBuilder.Entity<BudgetGroup>().HasData(
             new BudgetGroup { Id = 1, Name = "Necesitati", TargetPercent = 50},
             new BudgetGroup { Id = 2, Name = "Dorinte", TargetPercent = 30},
-            new BudgetGroup { Id = 3, Name = "Economii", TargetPercent = 20}
+            new BudgetGroup { Id = 3, Name = "Economii", TargetPercent = 20, IsSavings = true}
             );
 
         modelBuilder.Entity<Category>().HasData(

@@ -1,10 +1,109 @@
 ﻿@page
-@model IndexModel
+@model MonthlyBudget.Web.Pages.IndexModel
+@using System.Globalization
+@using MonthlyBudget.Web.Services
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Dashboard";
+    var ro = CultureInfo.GetCultureInfo("ro-RO");
+    var prev = Model.CurrentMonth.AddMonths(-1);
+    var next = Model.CurrentMonth.AddMonths(1);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@functions {
+    // Culoarea Bootstrap pentru fiecare stare
+    static string Css(BudgetStatus s) => s switch
+    {
+        BudgetStatus.Good => "success",
+        BudgetStatus.Warning => "warning",
+        _ => "danger"
+    };
+
+    // Textul + simbolul: starea nu e transmisă doar prin culoare (accesibilitate, WCAG 1.4.1)
+    static string Label(BudgetStatus s, bool isSavings) => (s, isSavings) switch
+    {
+        (BudgetStatus.Good, false) => "✓ În buget",
+        (BudgetStatus.Warning, false) => "! Aproape de limită",
+        (BudgetStatus.Bad, false) => "✕ Depășit",
+        (BudgetStatus.Good, true) => "✓ Țintă atinsă",
+        (BudgetStatus.Warning, true) => "! Aproape de țintă",
+        _ => "✕ Sub țintă"
+    };
+}
+
+<!-- Navigare între luni -->
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a class="btn btn-outline-secondary" asp-route-year="@prev.Year" asp-route-month="@prev.Month" aria-label="Luna anterioară">&lt;</a>
+    <h1 class="h3 mb-0 text-capitalize">@Model.CurrentMonth.ToString("MMMM yyyy", ro)</h1>
+    <a class="btn btn-outline-secondary" asp-route-year="@next.Year" asp-route-month="@next.Month" aria-label="Luna următoare">&gt;</a>
+</div>
+
+<!-- Cele 4 carduri -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Venit</div>
+            <div class="fs-4 fw-semibold">@Model.Income.ToString("N2", ro) lei</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Cheltuit</div>
+            <div class="fs-4 fw-semibold">@Model.Spent.ToString("N2", ro) lei</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Economisit</div>
+            <div class="fs-4 fw-semibold">@Model.Saved.ToString("N2", ro) lei</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Sold</div>
+            <div class="fs-4 fw-semibold @(Model.Balance < 0 ? "text-danger" : "")">@Model.Balance.ToString("N2", ro) lei</div>
+        </div></div>
+    </div>
+</div>
+
+@if (Model.Income == 0)
+{
+    <div class="alert alert-info">
+        Nu ai niciun venit înregistrat luna asta. Adaugă unul ca să vezi țintele pe grupe.
+        <a asp-page="/Transactions/Create" class="alert-link">Adaugă tranzacție</a>
+    </div>
+}
+
+<!-- Grupele: țintă vs real, cu bară de progres și stare -->
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5 card-title mb-3">Buget pe grupe</h2>
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Grupă</th>
+                    <th class="text-end">Țintă</th>
+                    <th class="text-end">Real</th>
+                    <th style="width: 30%">Progres</th>
+                    <th>Stare</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var g in Model.Groups)
+            {
+                <tr>
+                    <td>@g.Name <span class="text-muted small">(@g.TargetPercent.ToString("0", ro)%)</span></td>
+                    <td class="text-end">@g.Target.ToString("N2", ro) lei</td>
+                    <td class="text-end">@g.Actual.ToString("N2", ro) lei</td>
+                    <td>
+                        <div class="progress" role="progressbar" aria-label="Progres @g.Name"
+                             aria-valuenow="@g.ProgressPercent" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar bg-@Css(g.Status)" style="width: @g.ProgressPercent%"></div>
+                        </div>
+                    </td>
+                    <td><span class="badge text-bg-@Css(g.Status)">@Label(g.Status, g.IsSavings)</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 </div>

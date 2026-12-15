@@ -31,7 +31,7 @@ public static class BudgetCalculator
         return BudgetStatus.Bad;
     }
 
-    public static BudgetStatus SavingStatus(decimal saved, decimal target)
+    public static BudgetStatus SavingsStatus(decimal saved, decimal target)
     {
         if (target <= 0)
             return BudgetStatus.Good;
@@ -43,6 +43,6 @@ public static class BudgetCalculator
         return BudgetStatus.Bad;
     }
 
-    public static bool PercenagesAreValid(decimal needs, decimal wants, decimal savings)
+    public static bool PercentagesAreValid(decimal needs, decimal wants, decimal savings)
         => needs >= 0 && wants >= 0 && savings >= 0 && needs + wants + savings == 100m;
 }
