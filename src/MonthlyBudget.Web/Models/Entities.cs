@@ -1,4 +1,7 @@
-﻿namespace MonthlyBudget.Web.Models;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace MonthlyBudget.Web.Models;
+
 
 public class BudgetGroup
 {
