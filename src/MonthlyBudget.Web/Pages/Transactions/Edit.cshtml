@@ -1,37 +1,31 @@
 @page "{id:int}"
 @model MonthlyBudget.Web.Pages.Transactions.EditModel
-@using MonthlyBudget.Web.Models
 @{
     ViewData["Title"] = "Editează tranzacția";
+    var id = RouteData.Values["id"];
 }
 
-<h1>Editează tranzacția</h1>
+<div class="form-page">
+    <a asp-page="Index" class="back-link"><i class="bi bi-chevron-left" aria-hidden="true"></i> Tranzacții</a>
+    <h1 class="page-title mt-2 mb-4">Editează tranzacția</h1>
 
-<form method="post" class="col-md-6">
-    <div class="mb-3">
-        <label asp-for="Input.Type" class="form-label">Tip</label>
-        <select asp-for="Input.Type" asp-items="Html.GetEnumSelectList<TransactionType>()" class="form-select"></select>
+    <div class="card">
+        <div class="card-body p-4">
+            <form method="post" data-transaction-form>
+                <partial name="_TransactionForm" model="Model" />
+
+                <div class="d-flex align-items-center gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary px-4">Salvează modificările</button>
+                    <a asp-page="Index" class="btn btn-soft">Renunță</a>
+                    <a asp-page="Delete" asp-route-id="@id" class="btn text-danger ms-auto">
+                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Șterge
+                    </a>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="Input.Date" class="form-label">Data</label>
-        <input asp-for="Input.Date" class="form-control" />
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.Amount" class="form-label">Sumă (lei)</label>
-        <input asp-for="Input.Amount" class="form-control" />
-        <span asp-validation-for="Input.Amount" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.CategoryId" class="form-label">Categorie</label>
-        <select asp-for="Input.CategoryId" asp-items="Model.Categories" class="form-select">
-            <option value="">(fără categorie)</option>
-        </select>
-        <span asp-validation-for="Input.CategoryId" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Input.Note" class="form-label">Notă</label>
-        <input asp-for="Input.Note" class="form-control" />
-    </div>
-    <button type="submit" class="btn btn-primary">Salvează modificările</button>
-    <a asp-page="Index" class="btn btn-secondary">Renunță</a>
-</form>
+</div>
+
+@section Scripts {
+    <script src="~/js/transaction-form.js" asp-append-version="true"></script>
+}

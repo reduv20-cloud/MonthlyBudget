@@ -7,7 +7,7 @@ using MonthlyBudget.Web.Models;
 
 namespace MonthlyBudget.Web.Pages.Transactions;
 
-public class EditModel : PageModel
+public class EditModel : PageModel, ITransactionFormPage
 {
     private readonly BudgetDbContext _db;
     public EditModel(BudgetDbContext db) => _db = db;

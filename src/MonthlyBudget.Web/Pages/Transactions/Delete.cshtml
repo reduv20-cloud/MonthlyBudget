@@ -1,25 +1,31 @@
 @page "{id:int}"
 @model MonthlyBudget.Web.Pages.Transactions.DeleteModel
+@using MonthlyBudget.Web.Models
 @using System.Globalization
 @{
     ViewData["Title"] = "Șterge tranzacția";
+    var ro = CultureInfo.GetCultureInfo("ro-RO");
+    var t = Model.Item;
+    string typeText = t.Type == TransactionType.Income ? "Venit" : "Cheltuială";
 }
 
-<h1>Ștergi tranzacția?</h1>
-<p class="text-muted">Acțiunea nu poate fi anulată.</p>
+<div class="form-page">
+    <a asp-page="Index" class="back-link"><i class="bi bi-chevron-left" aria-hidden="true"></i> Tranzacții</a>
+    <h1 class="page-title mt-2 mb-2">Ștergi tranzacția?</h1>
+    <p class="muted mb-4">Acțiunea nu poate fi anulată.</p>
 
-<dl class="row">
-    <dt class="col-sm-2">Data</dt>
-    <dd class="col-sm-10">@Model.Item.Date.ToString("dd.MM.yyyy")</dd>
-    <dt class="col-sm-2">Categorie</dt>
-    <dd class="col-sm-10">@(Model.Item.Category?.Name ?? "-")</dd>
-    <dt class="col-sm-2">Sumă</dt>
-    <dd class="col-sm-10">@Model.Item.Amount.ToString("N2", CultureInfo.GetCultureInfo("ro-RO")) lei</dd>
-    <dt class="col-sm-2">Notă</dt>
-    <dd class="col-sm-10">@Model.Item.Note</dd>
-</dl>
+    <div class="card">
+        <div class="card-body p-4">
+            <div class="summary-row"><span class="muted">Tip</span><span>@typeText</span></div>
+            <div class="summary-row"><span class="muted">Sumă</span><span class="amount">@t.Amount.ToString("N2", ro) lei</span></div>
+            <div class="summary-row"><span class="muted">Categorie</span><span>@(t.Category?.Name ?? "-")</span></div>
+            <div class="summary-row"><span class="muted">Data</span><span class="text-capitalize">@t.Date.ToString("dddd, d MMMM yyyy", ro)</span></div>
+            <div class="summary-row"><span class="muted">Notă</span><span>@(string.IsNullOrWhiteSpace(t.Note) ? "-" : t.Note)</span></div>
 
-<form method="post">
-    <button type="submit" class="btn btn-danger">Da, șterge</button>
-    <a asp-page="Index" class="btn btn-secondary">Renunță</a>
-</form>
+            <form method="post" class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-danger px-4">Da, șterge</button>
+                <a asp-page="Index" class="btn btn-soft">Renunță</a>
+            </form>
+        </div>
+    </div>
+</div>

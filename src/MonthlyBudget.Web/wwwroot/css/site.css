@@ -2,7 +2,7 @@
    Buget lunar – temă inspirată de stilul aplicațiilor Apple
    (multă respirație, ierarhie clară, culoare doar acolo unde înseamnă ceva)
    ===================================================================== */
- 
+
 :root {
     /* Paletă */
     --mb-bg: #f5f5f7;
@@ -16,13 +16,13 @@
     --mb-green: #34c759;
     --mb-orange: #ff9f0a;
     --mb-red: #ff3b30;
- 
+
     /* Forme și umbre */
     --mb-radius: 20px;
     --mb-radius-sm: 12px;
     --mb-shadow: 0 2px 12px rgba(0, 0, 0, .04), 0 1px 2px rgba(0, 0, 0, .04);
     --mb-shadow-hover: 0 14px 34px rgba(0, 0, 0, .08);
- 
+
     /* Suprascriem variabilele Bootstrap */
     --bs-body-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --bs-body-color: var(--mb-text);
@@ -33,19 +33,19 @@
     --bs-danger-rgb: 255, 59, 48;
     --bs-link-color-rgb: 0, 113, 227;
 }
- 
+
 html { position: relative; min-height: 100%; font-size: 15px; }
 @media (min-width: 768px) { html { font-size: 16px; } }
- 
+
 body {
     background: var(--mb-bg);
     color: var(--mb-text);
     margin-bottom: 80px;
     -webkit-font-smoothing: antialiased;
 }
- 
+
 .container { max-width: 1080px; }
- 
+
 /* ----- Tipografie ----- */
 .page-title {
     font-size: clamp(2rem, 4vw, 2.75rem);
@@ -71,7 +71,7 @@ body {
     font-variant-numeric: tabular-nums;
     line-height: 1.05;
 }
- 
+
 /* ----- Bara de navigare "frosted glass" ----- */
 .mb-nav {
     position: sticky;
@@ -91,7 +91,7 @@ body {
 .mb-nav .nav-link { color: var(--mb-muted); font-weight: 500; border-radius: 980px; padding: .4rem .9rem !important; }
 .mb-nav .nav-link:hover { color: var(--mb-text); }
 .mb-nav .nav-link.active { color: var(--mb-text); background: var(--mb-fill); }
- 
+
 /* ----- Butoane (formă de pastilă) ----- */
 .btn { border-radius: 980px; font-weight: 500; padding: .5rem 1.15rem; }
 .btn-sm { padding: .35rem .9rem; }
@@ -105,7 +105,7 @@ body {
 }
 .btn-soft { background: var(--mb-fill); color: var(--mb-text); border: 0; }
 .btn-soft:hover { background: #dcdce1; color: var(--mb-text); }
- 
+
 /* Butoane rotunde doar cu iconiță */
 .icon-btn {
     width: 34px; height: 34px; border-radius: 50%;
@@ -115,7 +115,7 @@ body {
 }
 .icon-btn:hover { background: var(--mb-fill); color: var(--mb-text); }
 .icon-btn.danger:hover { background: rgba(255, 59, 48, .12); color: #c4271d; }
- 
+
 /* Control segmentat pentru navigarea între luni */
 .segmented {
     display: inline-flex; align-items: center; gap: 2px;
@@ -127,7 +127,7 @@ body {
     color: var(--mb-text); text-decoration: none; border-radius: 980px;
 }
 .segmented .seg-label:hover { background: rgba(255, 255, 255, .6); }
- 
+
 /* ----- Carduri ----- */
 .card {
     border: 0;
@@ -138,7 +138,7 @@ body {
 .card-body { padding: 1.5rem; }
 .card-hover { transition: transform .2s ease, box-shadow .2s ease; }
 .card-hover:hover { transform: translateY(-3px); box-shadow: var(--mb-shadow-hover); }
- 
+
 /* Iconițe colorate (carduri, rânduri de listă) */
 .tile-icon {
     width: 40px; height: 40px; border-radius: var(--mb-radius-sm);
@@ -150,7 +150,7 @@ body {
 .tone-purple { background: rgba(175, 82, 222, .12); color: #8a3ab9; }
 .tone-orange { background: rgba(255, 159, 10, .16); color: #a35c00; }
 .tone-red    { background: rgba(255, 59, 48, .12); color: #c4271d; }
- 
+
 /* ----- Liste în stil iOS (în loc de tabele) ----- */
 .list-card { padding: 0; overflow: hidden; }
 .list-row {
@@ -168,14 +168,14 @@ body {
     color: var(--mb-muted); background: #fbfbfd; border-bottom: 1px solid var(--mb-hairline);
 }
 .row-actions { display: flex; gap: .25rem; }
- 
+
 /* ----- Bare de progres subțiri ----- */
 .progress { height: 8px; border-radius: 980px; background: var(--mb-fill); }
 .progress-bar { border-radius: 980px; transition: width .6s ease; }
 .fill-good { background: var(--mb-green); }
 .fill-warning { background: var(--mb-orange); }
 .fill-bad { background: var(--mb-red); }
- 
+
 /* ----- Etichete de stare (culoare + text, niciodată doar culoare) ----- */
 .status {
     display: inline-flex; align-items: center; gap: .35rem;
@@ -185,7 +185,7 @@ body {
 .status-good    { background: rgba(52, 199, 89, .14); color: #1a7a33; }
 .status-warning { background: rgba(255, 159, 10, .16); color: #8f5100; }
 .status-bad     { background: rgba(255, 59, 48, .12); color: #c4271d; }
- 
+
 /* ----- Formulare ----- */
 .form-label { font-weight: 500; font-size: .9rem; }
 .form-control, .form-select {
@@ -197,22 +197,78 @@ body {
     border-color: var(--mb-accent);
     box-shadow: 0 0 0 4px rgba(0, 113, 227, .22);
 }
- 
+
 /* ----- Alerte și stări goale ----- */
 .alert { border: 0; border-radius: 14px; }
 .empty-state { text-align: center; padding: 3rem 1.5rem; }
 .empty-state .bi { font-size: 2.5rem; color: #c7c7cc; }
- 
+
 /* ----- Footer ----- */
 .footer {
     position: absolute; bottom: 0; width: 100%;
     line-height: 60px; font-size: .8rem; color: var(--mb-muted);
     white-space: nowrap;
 }
- 
+
 /* Respectă setarea "reduce motion" a sistemului */
 @media (prefers-reduced-motion: reduce) {
     .card-hover, .card-hover:hover { transition: none; transform: none; }
     .progress-bar, .list-row, .icon-btn { transition: none; }
 }
- 
+
+/* ===== Formulare de tranzacție ===== */
+.form-page { max-width: 560px; margin: 0 auto; }
+.back-link { color: var(--mb-accent); text-decoration: none; font-weight: 500; }
+.back-link:hover { text-decoration: underline; }
+
+/* Comutator Cheltuială / Venit (radio-uri stilizate ca un control segmentat) */
+.type-toggle {
+    display: inline-flex; gap: 2px; padding: 3px;
+    background: var(--mb-fill); border-radius: 980px;
+}
+.type-toggle .btn {
+    border: 0; background: transparent; color: var(--mb-muted);
+    padding: .45rem 1.15rem;
+}
+.type-toggle .btn:hover { color: var(--mb-text); }
+.type-toggle .btn-check:checked + .btn {
+    background: #fff; color: var(--mb-text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+.type-toggle .btn-check:focus-visible + .btn { box-shadow: 0 0 0 4px rgba(0, 113, 227, .22); }
+
+/* Câmpul de sumă, mare, cu "lei" în dreapta */
+.amount-input { position: relative; }
+.amount-input .form-control {
+    font-size: 2rem; font-weight: 700; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    padding: .5rem 3.75rem .5rem 1rem;
+}
+.amount-input .suffix {
+    position: absolute; right: 1.1rem; top: 50%; transform: translateY(-50%);
+    color: var(--mb-muted); font-weight: 600; pointer-events: none;
+}
+
+/* Rezumatul de pe pagina de ștergere */
+.summary-row { display: flex; justify-content: space-between; padding: .6rem 0; }
+.summary-row + .summary-row { border-top: 1px solid var(--mb-hairline); }
+
+/* Câmp care se pliază animat (folosit pentru categorie) */
+.collapsible {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows .35s ease, opacity .25s ease;
+}
+.collapsible.is-collapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+}
+.collapsible-inner { overflow: hidden; min-height: 0; }
+
+/* Comutatorul glisează ușor între opțiuni */
+.type-toggle .btn { transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+    .collapsible, .type-toggle .btn { transition: none; }
+}
