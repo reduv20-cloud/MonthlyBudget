@@ -292,3 +292,12 @@ body {
 .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
 details summary { cursor: pointer; }
+
+/* ===== Istoric anual ===== */
+.history-table > :not(caption) > * > * { padding: .85rem 1.5rem; }
+.history-table thead th { font-size: .8rem; color: var(--mb-muted); font-weight: 600; background: #fbfbfd; }
+.history-table tfoot th { background: #fbfbfd; border-bottom: 0; }
+.history-table tbody tr:hover { background: #fafafc; }
+.history-table tr.muted td { color: #aeaeb2; }
+.month-link { color: var(--mb-text); font-weight: 600; text-decoration: none; }
+.month-link:hover { color: var(--mb-accent); text-decoration: underline; }

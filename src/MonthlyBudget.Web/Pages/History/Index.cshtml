@@ -1,0 +1,147 @@
+@page
+@model MonthlyBudget.Web.Pages.History.IndexModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Istoric " + Model.Year;
+    var ro = CultureInfo.GetCultureInfo("ro-RO");
+    int prevYear = Model.Year - 1;
+    int nextYear = Model.Year + 1;
+    string totalBalanceClass = Model.TotalBalance < 0 ? "text-danger" : "";
+    string savingsRateText = Model.SavingsRate is decimal rate ? rate.ToString("0.#", ro) + "%" : "—";
+    bool hasAnyData = Model.Months.Any(m => m.HasData);
+}
+
+<!-- Antet: anul + navigare -->
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <div class="eyebrow mb-1">Istoric</div>
+        <h1 class="page-title mb-0">@Model.Year</h1>
+    </div>
+    <div class="segmented" role="group" aria-label="Navigare între ani">
+        <a class="icon-btn" asp-route-year="@prevYear" aria-label="Anul anterior">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </a>
+        <a class="seg-label" asp-page="/History/Index">Anul curent</a>
+        <a class="icon-btn" asp-route-year="@nextYear" aria-label="Anul următor">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </a>
+    </div>
+</div>
+
+@if (!hasAnyData)
+{
+    <div class="card">
+        <div class="empty-state">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <h2 class="section-title mt-3">Nicio tranzacție în @Model.Year</h2>
+            <p class="muted mb-0">Istoricul se completează pe măsură ce adaugi venituri și cheltuieli.</p>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Totalurile anului -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <span class="tile-icon tone-green mb-3"><i class="bi bi-arrow-down-left" aria-hidden="true"></i></span>
+                <div class="muted small">Venit total</div>
+                <div class="amount fs-5">@Model.TotalIncome.ToString("N2", ro) lei</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <span class="tile-icon tone-red mb-3"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                <div class="muted small">Cheltuit total</div>
+                <div class="amount fs-5">@Model.TotalSpent.ToString("N2", ro) lei</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <span class="tile-icon tone-blue mb-3"><i class="bi bi-piggy-bank" aria-hidden="true"></i></span>
+                <div class="muted small">Economisit total</div>
+                <div class="amount fs-5">@Model.TotalSaved.ToString("N2", ro) lei</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <span class="tile-icon tone-purple mb-3"><i class="bi bi-percent" aria-hidden="true"></i></span>
+                <div class="muted small">Rata de economisire</div>
+                <div class="amount fs-5">@savingsRateText</div>
+            </div></div>
+        </div>
+    </div>
+
+    <!-- Grafic: venit vs cheltuit, lună de lună -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="section-title mb-3">Venit și cheltuieli pe luni</h2>
+            <div class="chart-bars">
+                <canvas id="historyChart" role="img"
+                        aria-label="Grafic cu bare: venitul și cheltuielile din fiecare lună a anului. Valorile sunt în tabelul de mai jos."></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabelul lunilor (date tabelare reale, deci aici un tabel e alegerea corectă) -->
+    <h2 class="section-title mb-3">Lună de lună</h2>
+    <div class="card list-card">
+        <div class="table-responsive">
+            <table class="table history-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Luna</th>
+                        <th class="text-end">Venit</th>
+                        <th class="text-end">Cheltuit</th>
+                        <th class="text-end">Economisit</th>
+                        <th class="text-end">Sold</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var m in Model.Months)
+                {
+                    string rowClass = m.HasData ? "" : "muted";
+                    string balanceClass = m.Balance < 0 ? "text-danger" : "";
+                    <tr class="@rowClass">
+                        <td class="text-capitalize">
+                            @if (m.HasData)
+                            {
+                                <a asp-page="/Index" asp-route-year="@Model.Year" asp-route-month="@m.Month" class="month-link">@m.Name</a>
+                            }
+                            else
+                            {
+                                @m.Name
+                            }
+                        </td>
+                        <td class="text-end amount">@(m.HasData ? m.Income.ToString("N2", ro) : "—")</td>
+                        <td class="text-end amount">@(m.HasData ? m.Spent.ToString("N2", ro) : "—")</td>
+                        <td class="text-end amount">@(m.HasData ? m.Saved.ToString("N2", ro) : "—")</td>
+                        <td class="text-end amount @balanceClass">@(m.HasData ? m.Balance.ToString("N2", ro) : "—")</td>
+                    </tr>
+                }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>Total @Model.Year</th>
+                        <th class="text-end amount">@Model.TotalIncome.ToString("N2", ro)</th>
+                        <th class="text-end amount">@Model.TotalSpent.ToString("N2", ro)</th>
+                        <th class="text-end amount">@Model.TotalSaved.ToString("N2", ro)</th>
+                        <th class="text-end amount @totalBalanceClass">@Model.TotalBalance.ToString("N2", ro)</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    <p class="muted small mt-2">Sumele sunt în lei. Click pe o lună ca să o deschizi în dashboard.</p>
+
+    <!-- Datele pentru grafic, din C# către JavaScript -->
+    <script type="application/json" id="history-data">
+        @Json.Serialize(Model.Months.Select(m => new { label = m.ShortName, income = m.Income, spent = m.Spent }))
+    </script>
+}
+
+@* Secțiunile Razor trebuie definite la nivelul de sus al paginii, nu în interiorul unui if/else *@
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="~/js/history-chart.js" asp-append-version="true"></script>
+}
